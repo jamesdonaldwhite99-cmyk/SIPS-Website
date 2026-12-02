@@ -96,9 +96,7 @@ const zoneRewrites = ZONES.filter((z) => z.url).flatMap((z) => [
 const nextConfig = {
   /* The trade documents are read from trade-docs/ at request time (app/trade-docs/[file]/route.ts),
      outside public/ so nothing serves them without the trade cookie. This ships them with that route. */
-  experimental: {
-    outputFileTracingIncludes: { "/trade-docs/[file]": ["./trade-docs/**/*"] },
-  },
+  outputFileTracingIncludes: { "/trade-docs/[file]": ["./trade-docs/**/*"] },
   images: {
     unoptimized: true,
   },

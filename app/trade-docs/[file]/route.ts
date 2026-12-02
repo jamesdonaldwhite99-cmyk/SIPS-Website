@@ -12,7 +12,8 @@ export const runtime = "nodejs";
 
 const NOINDEX = { "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "private, no-store" };
 
-export async function GET(req: NextRequest, { params }: { params: { file: string } }) {
+export async function GET(req: NextRequest, props: { params: Promise<{ file: string }> }) {
+  const params = await props.params;
   const name = params.file;
   if (!Object.prototype.hasOwnProperty.call(TRADE_FILES, name)) {
     return new NextResponse("Not found", { status: 404, headers: NOINDEX });
