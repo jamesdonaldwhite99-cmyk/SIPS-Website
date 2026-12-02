@@ -109,6 +109,10 @@ const nextConfig = {
       // own links print /pdfs/trade/<file>, served from the same gate.
       { source: "/pdfs/qbs-insulated-panels-trade-guide.pdf", destination: "/trade-docs/qbs-insulated-panels-trade-guide.pdf", permanent: true },
       { source: "/pdfs/trade/:file", destination: "/trade-docs/:file", permanent: true },
+      // The fencing brochure was renamed "&" -> "and" (2 Dec 2026): Next 15's own server could not serve the "&" name.
+      // Browsers send "&" raw or as %26, so both spellings go to the new file.
+      { source: "/pdfs/Quickbuilt%20Fencing%20&%20Retaining%20Brochure_compressed.pdf", destination: "/pdfs/Quickbuilt%20Fencing%20and%20Retaining%20Brochure_compressed.pdf", permanent: true },
+      { source: "/pdfs/Quickbuilt%20Fencing%20%26%20Retaining%20Brochure_compressed.pdf", destination: "/pdfs/Quickbuilt%20Fencing%20and%20Retaining%20Brochure_compressed.pdf", permanent: true },
       ...alyspanRedirects,
       ...insulspanRedirects,
 
