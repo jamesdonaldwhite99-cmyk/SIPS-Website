@@ -8,8 +8,9 @@
  * after a plain patio kit quote (the kit quote goes by itself; a large or custom patio still gets it). On the contact
  * page and its thank-you screen. The slots are James's real free/busy through /api/book.
  *
- * Four short questions, the homes form's limit: every extra field costs bookings. Hidden entirely until the site has
- * NURTURE_SITE_KEY and QUOTE_SERVICE_URL (a customer never sees our configuration error). Only a week ahead: no-shows
+ * Four short questions, the homes form's limit: every extra field costs bookings. Shown by default: it needs no Vercel
+ * setting (James, 2 Dec 2026: "no vercel keys ever i just want these things in code"); /api/book goes to the service's
+ * public booking door, checked like the web forms (origin, honeypot, fields, rate limits). Only a week ahead: no-shows
  * climb with lead time.
  */
 import { useEffect, useMemo, useState } from "react";
@@ -31,14 +32,14 @@ export default function BookCall({ compact = false }: { compact?: boolean }) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [booked, setBooked] = useState<string | null>(null);
-  const [hidden, setHidden] = useState(false);
+  /* The honeypot: hidden from people, filled by bots. /api/book drops a booking that has it. */
+  const [website, setWebsite] = useState("");
 
   const load = async () => {
     setLoadError("");
     try {
       const res = await fetch("/api/book", { cache: "no-store" });
       const data = await res.json();
-      if (data.notConfigured) { setHidden(true); return; }
       if (!res.ok || !data.ok) throw new Error(data.error || "Booking is unavailable right now.");
       setSlots(data.slots || []);
       const first = (data.slots || [])[0];
@@ -68,7 +69,7 @@ export default function BookCall({ compact = false }: { compact?: boolean }) {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          start: slot.start, name: f.name.trim(), email: f.email.trim(), mobile: f.mobile.trim(),
+          start: slot.start, name: f.name.trim(), email: f.email.trim(), mobile: f.mobile.trim(), website,
           answers: { project: f.project, size: f.size.trim(), timeframe: f.timeframe, notes: f.notes.trim() },
         }),
       });
@@ -85,8 +86,6 @@ export default function BookCall({ compact = false }: { compact?: boolean }) {
       setError(err instanceof Error ? err.message : "That didn't go through. Please call James on 0466 062 906.");
     } finally { setSending(false); }
   };
-
-  if (hidden) return null;
 
   if (booked) {
     return (
@@ -119,6 +118,8 @@ export default function BookCall({ compact = false }: { compact?: boolean }) {
 
         {slots && slots.length > 0 && (
           <form onSubmit={submit}>
+            <input type="text" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1}
+                   autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
             <div className="bc__step">
               <div className="bc__label">1. Pick a day</div>
               <div className="bc__days">

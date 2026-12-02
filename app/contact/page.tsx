@@ -1109,7 +1109,7 @@ export default function ContactPage() {
         </div>
       </section>
 
-      {/* Book a call with James (components/BookCall.tsx). Hides itself until the site has the booking key. */}
+      {/* Book a call with James (components/BookCall.tsx). Always on: it needs no Vercel key (2 Dec 2026). */}
       <section className="ts-section" style={{ background: "var(--color-canvas-warm, var(--ts-cream-2))" }}>
         <div className="ts-container"><BookCall /></div>
       </section>
