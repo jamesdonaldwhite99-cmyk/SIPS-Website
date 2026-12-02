@@ -1,97 +1,65 @@
 #!/usr/bin/env node
 /*
- * Writes content/insulspan-prices.json, the "from" prices on /products/insulspan.
+ * Writes content/insulspan-prices.json: the Insulspan patio kits the Patio Kits shop sells, with the
+ * price the shop charges for each today. Nothing is typed in.
  *
- * No price on that page is typed in. Each one is read here from our own price data and the file
- * records where it came from and when, so the page can be re-synced whenever those prices move:
+ *   npm run sync:insulspan-prices
  *
- *   node scripts/sync-insulspan-prices.mjs
+ * Source: Quick Built Patio Kits content/pricing.json, with the shop's own sale switch (`sale`) and
+ * floor rule applied exactly as its lib/catalog.ts applyKitSale() does, so the price here is the one
+ * the shop shows. James, 3 Dec 2026: kit prices only (no panel price), and always the true current price.
  *
- *   Panels per linear metre: the cheapest Insulspan roofing item's Retail in the order catalogue
- *     (automations/order-engine/catalogue.csv). Retail is the Xero sale price, ex GST; GST is added.
- *   Patio kits: the cheapest Insulspan attached and flyover kit in the Patio Kits shop catalogue
- *     (Quick Built Patio Kits/content/pricing.json), at the shop's normal price, inc GST. Sale prices
- *     are left out on purpose: a sale ends, and a sale price left here would then be wrong.
- *
- * Both sources live outside this repo, so this runs on James's Mac, not on Vercel. The page reads
- * only the JSON this writes. If a source is missing the script stops and changes nothing.
+ * This file is only the FALLBACK. The page (lib/insulspanKitPrices.ts) reads each kit's live price
+ * from its patiokits.com.au product page every hour, so when the sale starts or ends the page follows
+ * without a rebuild. Re-run this when the shop adds or removes an Insulspan kit.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const WEBSITES = join(ROOT, "..", "..");
-const CATALOGUE = join(WEBSITES, "automations", "order-engine", "catalogue.csv");
-const SHOP = join(WEBSITES, "Quick Built Patio Kits", "content", "pricing.json");
+const SHOP = join(ROOT, "..", "..", "Quick Built Patio Kits", "content", "pricing.json");
 const OUT = join(ROOT, "content", "insulspan-prices.json");
 
-/* A CSV line split on commas outside quotes (the catalogue quotes its notes). */
-function splitCsv(line) {
-  const out = [];
-  let cur = "";
-  let quoted = false;
-  for (let i = 0; i < line.length; i++) {
-    const c = line[i];
-    if (c === '"') {
-      if (quoted && line[i + 1] === '"') { cur += '"'; i++; } else quoted = !quoted;
-    } else if (c === "," && !quoted) { out.push(cur); cur = ""; } else cur += c;
-  }
-  out.push(cur);
-  return out;
+const shop = JSON.parse(readFileSync(SHOP, "utf8"));
+const saleActive = Boolean(shop.sale?.active) && (shop.sale?.kitsPercentOff || 0) > 0;
+const percentOff = shop.sale?.kitsPercentOff || 0;
+
+/* Same as Patio Kits lib/catalog.ts applyKitSale() for a kit. */
+function currentPrice(price, floorPrice) {
+  if (!saleActive) return price;
+  const discounted = Math.round(price * (1 - percentOff / 100));
+  const floor = typeof floorPrice === "number" && floorPrice > 0 ? floorPrice : 0;
+  const final = Math.max(discounted, floor);
+  return final >= price ? price : final;
 }
 
-const cents = (n) => Math.round(n * 100) / 100;
+/* Same as Patio Kits lib/catalog.ts slug(): the product page is /shop/p/<range>-<slug(name)>. */
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
-function panelFrom() {
-  const [head, ...rows] = readFileSync(CATALOGUE, "utf8").trim().split(/\r?\n/);
-  const cols = splitCsv(head);
-  const code = cols.indexOf("ItemCode (QB)");
-  const desc = cols.indexOf("Description");
-  const retail = cols.indexOf("Retail");
-  if (code < 0 || desc < 0 || retail < 0) throw new Error("catalogue.csv: ItemCode/Description/Retail columns not found");
+const range = (shop.ranges || []).find((r) => r.key === "insulspan");
+if (!range) throw new Error("pricing.json: no insulspan range");
 
-  const panels = rows
-    .map(splitCsv)
-    .filter((r) => /^Insulspan Roofing /.test(r[desc]) && Number(r[retail]) > 0)
-    .map((r) => ({ item: r[code], description: r[desc], exGst: Number(r[retail]) }))
-    .sort((a, b) => a.exGst - b.exGst);
-  if (!panels.length) throw new Error("catalogue.csv: no Insulspan Roofing items with a Retail price");
-
-  const p = panels[0];
-  return {
-    fromIncGst: cents(p.exGst * 1.1),
-    fromExGst: p.exGst,
-    item: p.item,
-    description: p.description,
-    source: "automations/order-engine/catalogue.csv, Retail column (Xero sale price, ex GST; GST added here)",
-  };
-}
-
-function kitsFrom() {
-  const shop = JSON.parse(readFileSync(SHOP, "utf8"));
-  const range = (shop.ranges || []).find((r) => r.key === "insulspan");
-  if (!range) throw new Error("pricing.json: no insulspan range");
-  const cheapest = (key) => {
-    const cat = range.categories.find((c) => c.key === key);
-    const items = (cat?.items || []).filter((i) => Number(i.price) > 0);
-    if (!items.length) throw new Error(`pricing.json: no priced items in insulspan ${key}`);
-    const i = items.reduce((a, b) => (b.price < a.price ? b : a));
-    return { fromIncGst: i.price, kit: i.name };
-  };
-  return {
-    attached: cheapest("kits_attached"),
-    flyover: cheapest("kits_flyover"),
-    source: "Quick Built Patio Kits content/pricing.json, normal shop price inc GST (sale prices left out)",
-  };
+function kits(key) {
+  const cat = range.categories.find((c) => c.key === key);
+  const items = (cat?.items || []).filter((i) => Number(i.price) > 0);
+  if (!items.length) throw new Error(`pricing.json: no priced items in insulspan ${key}`);
+  return items.map((i) => ({
+    id: `insulspan-${slug(i.name)}`,
+    name: i.name,
+    w: i.w,
+    d: i.d,
+    normalIncGst: i.price,
+    currentIncGst: currentPrice(i.price, i.floorPrice),
+  }));
 }
 
 const today = new Date().toLocaleDateString("en-CA", { timeZone: "Australia/Sydney" });
 const out = {
-  _about: "Generated by scripts/sync-insulspan-prices.mjs from our own price data. Do not edit by hand: re-run the script.",
+  _about: "Generated by scripts/sync-insulspan-prices.mjs from Quick Built Patio Kits content/pricing.json (its sale switch applied). Fallback only: the page reads live prices from patiokits.com.au. Do not edit by hand.",
   synced: today,
-  panel: panelFrom(),
-  kits: kitsFrom(),
+  attached: kits("kits_attached"),
+  flyover: kits("kits_flyover"),
 };
 
 writeFileSync(OUT, `${JSON.stringify(out, null, 2)}\n`);

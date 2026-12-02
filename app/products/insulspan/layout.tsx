@@ -1,13 +1,12 @@
 import JsonLd from "@/components/JsonLd";
 import data from "@/content/insulspan.json";
-import prices from "@/content/insulspan-prices.json";
 import { ORGANIZATION_ID, SITE_URL, absoluteUrl, breadcrumbJsonLd, faqJsonLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata("insulspan", "/products/insulspan");
 
-/* The offer is the panel "from" price the page shows (content/insulspan-prices.json, synced from our
-   price list by scripts/sync-insulspan-prices.mjs), per linear metre inc GST. No ratings: none are
-   collected here. */
+/* Product markup without an offer: panels are quoted per job (James, 3 Dec 2026: no panel price on
+   the page). The kit prices shown belong to the Patio Kits shop's product pages, which carry their
+   own offers. No ratings: none are collected here. */
 const ts = data.technicalSpecs;
 const PAGE_URL = absoluteUrl("/products/insulspan");
 const product = {
@@ -18,22 +17,6 @@ const product = {
   url: absoluteUrl("/products/insulspan"),
   brand: { "@type": "Brand", name: "Insulspan" },
   manufacturer: { "@id": ORGANIZATION_ID },
-  offers: {
-    "@type": "Offer",
-    url: `${PAGE_URL}#prices`,
-    priceCurrency: "AUD",
-    price: prices.panel.fromIncGst.toFixed(2),
-    availability: "https://schema.org/MadeToOrder",
-    seller: { "@id": ORGANIZATION_ID },
-    priceSpecification: {
-      "@type": "UnitPriceSpecification",
-      price: prices.panel.fromIncGst.toFixed(2),
-      priceCurrency: "AUD",
-      valueAddedTaxIncluded: true,
-      unitCode: "MTR",
-      unitText: "linear metre",
-    },
-  },
   category: "Insulated roof panels",
   material: ts.construction.items.join("; "),
   description: data.heroLead,

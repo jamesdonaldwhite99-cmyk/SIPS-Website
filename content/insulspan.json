@@ -465,20 +465,17 @@
   "updated": "2026-12-03",
   "prices": {
     "eyebrow": "Prices",
-    "h2": "Insulspan from prices.",
-    "lead": "Starting prices from our current price list and the Patio Kits shop. Every job is quoted for its size, wind class and site.",
-    "panelTitle": "Insulspan panels",
-    "panelUnit": "per linear metre",
-    "panelNote": "50 mm Monospan, 762 mm wide, inc GST. Panels only: flashings, beams, posts and delivery are quoted for your job.",
+    "h2": "Insulspan patio kit prices.",
+    "lead": "Complete Insulspan patio kits from the Patio Kits shop. Panels for your own design are quoted for your job.",
     "attachedTitle": "Attached patio kits",
     "flyoverTitle": "Flyover patio kits",
     "kitUnit": "per kit",
-    "kitNote": "inc GST, from the Patio Kits shop.",
+    "kitNote": "inc GST.",
     "kitLink": {
       "label": "See kit sizes and prices",
       "href": "https://www.patiokits.com.au/patio-kit-prices"
     },
-    "footnote": "Prices checked {date}."
+    "footnote": "The Patio Kits shop's current prices. Footings and installation are extra."
   },
   "video": {
     "eyebrow": "Watch",
