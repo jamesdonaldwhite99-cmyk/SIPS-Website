@@ -8,6 +8,8 @@ import DownloadGate from "@/components/DownloadGate";
 type ResourceItem = (typeof resourcesData.resources)[number];
 
 type Props = {
+  /** Anchor for the section, so other pages and old-site redirects can link straight to it. */
+  id?: string;
   eyebrow?: string;
   h2?: string;
   lead?: string;
@@ -17,11 +19,13 @@ type Props = {
 function pickResources(files: string[]): ResourceItem[] {
   const all = resourcesData.resources;
   return files
-    .map((f) => all.find((r) => r.href.split("/").pop() === f))
+    // hrefs can carry a ?v= cache-buster; match on the bare file name.
+    .map((f) => all.find((r) => r.href.split("?")[0].split("/").pop() === f))
     .filter((r): r is ResourceItem => Boolean(r));
 }
 
 export default function ProductResources({
+  id,
   eyebrow = "Technical specifications",
   h2 = "Want to find out more about technical specifications?",
   lead = "Download our brochures below for full panel specs, span tables, R-values, fire ratings and install details.",
@@ -40,7 +44,7 @@ export default function ProductResources({
   };
 
   return (
-    <section className="ts-resources-feature ts-divider-top">
+    <section id={id} className="ts-resources-feature ts-divider-top">
       <div className="ts-container">
         <div className="ts-resources-feature-intro">
           <div className="ts-resources-feature-text">

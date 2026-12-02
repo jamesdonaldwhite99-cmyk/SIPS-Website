@@ -461,5 +461,32 @@
       }
     ],
     "leadTime": "Lead time: Insulspan is made to order, so allow about 4 weeks to make, plus about a week for freight."
+  },
+  "updated": "2026-12-03",
+  "prices": {
+    "eyebrow": "Prices",
+    "h2": "Insulspan from prices.",
+    "lead": "Starting prices from our current price list and the Patio Kits shop. Every job is quoted for its size, wind class and site.",
+    "panelTitle": "Insulspan panels",
+    "panelUnit": "per linear metre",
+    "panelNote": "50 mm Monospan, 762 mm wide, inc GST. Panels only: flashings, beams, posts and delivery are quoted for your job.",
+    "attachedTitle": "Attached patio kits",
+    "flyoverTitle": "Flyover patio kits",
+    "kitUnit": "per kit",
+    "kitNote": "inc GST, from the Patio Kits shop.",
+    "kitLink": {
+      "label": "See kit sizes and prices",
+      "href": "https://www.patiokits.com.au/patio-kit-prices"
+    },
+    "footnote": "Prices checked {date}."
+  },
+  "video": {
+    "eyebrow": "Watch",
+    "h2": "How an Insulspan patio kit goes together.",
+    "lead": "Footings and posts, then beams and brackets, then the roof panels lock together and the flashings and gutter go on.",
+    "src": "https://www.patiokits.com.au/photos/insulspan-animation-revised-compressed.mp4",
+    "duration": "PT1M47S",
+    "durationLabel": "1 min 47 sec",
+    "uploadDate": "2026-06-10"
   }
 }

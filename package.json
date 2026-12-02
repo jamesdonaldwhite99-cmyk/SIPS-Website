@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/sitemap-dates.mjs",
     "build": "next build",
+    "sync:insulspan-prices": "node scripts/sync-insulspan-prices.mjs",
     "start": "next start",
     "lint": "next lint"
   },

@@ -6,12 +6,26 @@ import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import data from "@/content/insulspan.json";
+import prices from "@/content/insulspan-prices.json";
 import ProductResources from "@/components/ProductResources";
 import ProductFaq from "@/components/ProductFaq";
 import WhereToBuy from "@/components/WhereToBuy";
 import SisterSites from "@/components/SisterSites";
 
 gsap.registerPlugin(ScrollTrigger);
+
+/* Prices come from content/insulspan-prices.json, written by scripts/sync-insulspan-prices.mjs from
+   our own price list and the Patio Kits shop. None is typed here. */
+const aud = (n: number) =>
+  n.toLocaleString("en-AU", { style: "currency", currency: "AUD", minimumFractionDigits: Number.isInteger(n) ? 0 : 2 });
+const longDate = (iso: string) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+};
+const monthYear = (iso: string) => {
+  const [y, m] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-AU", { month: "long", year: "numeric", timeZone: "UTC" });
+};
 
 export default function InsulspanPage() {
   const pageRef = useRef<HTMLDivElement>(null);
@@ -71,6 +85,9 @@ export default function InsulspanPage() {
                 <em style={{ color: "var(--ts-accent)" }}>{data.heroTitleAccent}</em>
               </h1>
               <p className="lead hero-animate">{data.heroLead}</p>
+              <p className="hero-animate" style={{ fontSize: 13, opacity: 0.75, margin: "0 0 20px" }}>
+                <time dateTime={data.updated}>Updated {monthYear(data.updated)}</time>
+              </p>
               <div className="actions hero-animate">
                 <Link href="/contact" className="ts-btn ts-btn--primary">
                   Enquire Now
@@ -128,6 +145,31 @@ export default function InsulspanPage() {
               <span className="ts-photo-tag">{data.overviewPhotoTag}</span>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Install video: the Insulspan patio kit animation, served from patiokits.com.au */}
+      <section id="video" className="ts-section ts-divider-top">
+        <div className="ts-container">
+          <div className="ts-section-head">
+            <div>
+              <div className="ts-eyebrow">{data.video.eyebrow}</div>
+              <h2>{data.video.h2}</h2>
+            </div>
+            <p>{data.video.lead}</p>
+          </div>
+          <div style={{ position: "relative", aspectRatio: "16 / 9", background: "#1F1F1F", borderRadius: 4, overflow: "hidden" }}>
+            <video
+              src={data.video.src}
+              poster={data.heroPhoto}
+              controls
+              preload="none"
+              playsInline
+              aria-label={data.video.h2}
+              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" }}
+            />
+          </div>
+          <p className="ts-aly-footnote">{data.video.durationLabel}</p>
         </div>
       </section>
 
@@ -325,9 +367,44 @@ export default function InsulspanPage() {
         </div>
       </section>
 
+      {/* From prices (content/insulspan-prices.json) */}
+      <section id="prices" className="ts-section ts-divider-top">
+        <div className="ts-container">
+          <div className="ts-section-head">
+            <div>
+              <div className="ts-eyebrow">{data.prices.eyebrow}</div>
+              <h2>{data.prices.h2}</h2>
+            </div>
+            <p>{data.prices.lead}</p>
+          </div>
+          <div className="qb-tech-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
+            <div className="ts-aly-eng-card">
+              <h3>{data.prices.panelTitle}</h3>
+              <p className="qb-tech-big"><small style={{ fontSize: "0.5em", marginRight: 6 }}>from</small>{aud(prices.panel.fromIncGst)}</p>
+              <p className="qb-tech-note">{data.prices.panelUnit}. {data.prices.panelNote}</p>
+            </div>
+            <div className="ts-aly-eng-card">
+              <h3>{data.prices.attachedTitle}</h3>
+              <p className="qb-tech-big"><small style={{ fontSize: "0.5em", marginRight: 6 }}>from</small>{aud(prices.kits.attached.fromIncGst)}</p>
+              <p className="qb-tech-note">{data.prices.kitUnit}, {prices.kits.attached.kit.replace(/ Insulated.*$/, "")}, {data.prices.kitNote}</p>
+            </div>
+            <div className="ts-aly-eng-card">
+              <h3>{data.prices.flyoverTitle}</h3>
+              <p className="qb-tech-big"><small style={{ fontSize: "0.5em", marginRight: 6 }}>from</small>{aud(prices.kits.flyover.fromIncGst)}</p>
+              <p className="qb-tech-note">{data.prices.kitUnit}, {prices.kits.flyover.kit.replace(/ Insulated.*$/, "")}, {data.prices.kitNote}</p>
+            </div>
+          </div>
+          <p className="ts-aly-footnote">
+            {data.prices.footnote.replace("{date}", longDate(prices.synced))}{" "}
+            <a href={data.prices.kitLink.href}>{data.prices.kitLink.label}</a>
+          </p>
+        </div>
+      </section>
+
       <WhereToBuy data={data.whereToBuy} />
 
       <ProductResources
+        id="downloads"
         eyebrow={data.relatedResources.eyebrow}
         h2={data.relatedResources.h2}
         lead={data.relatedResources.lead}

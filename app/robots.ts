@@ -19,11 +19,12 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        // Heavy PDF brochures don't need indexing. Images under /photos stay
-        // crawlable for image SEO. The staff shortcuts are 302s onto the accounts
+        // Public brochures and install guides in /pdfs/ may be indexed (James, 3 Dec 2026:
+        // the Insulspan span table, install and brochure PDFs are in the sitemap). The trade
+        // documents stay blocked. Images under /photos stay crawlable for image SEO. The staff shortcuts are 302s onto the accounts
         // service — there is nothing here for a crawler to have, and no reason for
         // an internal tool to turn up in a search result for our own brand.
-        disallow: ["/pdfs/", "/trade-docs/", "/team-dashboard", "/team", "/command", "/command-centre", "/numbers", "/staff-dashboard", "/staff", "/dashboard", "/hub", "/pods", "/dockets"],
+        disallow: ["/trade-docs/", "/team-dashboard", "/team", "/command", "/command-centre", "/numbers", "/staff-dashboard", "/staff", "/dashboard", "/hub", "/pods", "/dockets"],
       },
     ],
     sitemap: `${BASE_URL}/sitemap.xml`,

@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 import { readdirSync } from "fs";
 import { join } from "path";
 import { tradeAccountEnabled } from "@/lib/tradeAccount";
+import dates from "@/content/sitemap-dates.json";
+import insulspan from "@/content/insulspan.json";
 
 // The live site's canonical address. Used to build the full URLs Google needs.
 const BASE_URL = "https://www.quickbuiltsystems.com.au";
@@ -35,9 +37,32 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const hidden = new Set(tradeAccountEnabled() ? [] : ["/trade-account"]);
   const routes = findRoutes(join(process.cwd(), "app")).filter((r) => !hidden.has(r)).sort();
 
-  return routes.map((route) => ({
+  // <lastmod> is the date the page last changed in git (content/sitemap-dates.json, written by
+  // scripts/sitemap-dates.mjs before each build). A page with no saved date gets none rather than a guess.
+  const pageDates: Record<string, string> = dates.pages;
+  const fileDates: Record<string, string> = dates.files;
+  const pages: MetadataRoute.Sitemap = routes.map((route) => ({
     url: `${BASE_URL}${route}`,
+    ...(pageDates[route] ? { lastModified: pageDates[route] } : {}),
     changeFrequency: "weekly",
     priority: route === "/" ? 1 : route.startsWith("/products") ? 0.9 : 0.7,
   }));
+
+  // The Insulspan brochure (with the span table) and install guides, so Google can index them
+  // (robots.txt no longer blocks /pdfs/, 3 Dec 2026). Only files that are really in public/pdfs.
+  const pdfDir = join(process.cwd(), "public", "pdfs");
+  const onDisk = new Set(readdirSync(pdfDir));
+  const pdfs: MetadataRoute.Sitemap = insulspan.relatedResources.files
+    .filter((f) => onDisk.has(f))
+    .map((f) => {
+      const path = `/pdfs/${f}`;
+      return {
+        url: `${BASE_URL}${path}`,
+        ...(fileDates[path] ? { lastModified: fileDates[path] } : {}),
+        changeFrequency: "monthly" as const,
+        priority: 0.5,
+      };
+    });
+
+  return [...pages, ...pdfs];
 }

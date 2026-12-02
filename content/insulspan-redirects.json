@@ -1,9 +1,9 @@
 {
-  "_source": "Every old insulspan.com.au address Google showed traffic for, mapped to its closest page (copied from the Insulspan Redirect repo, eb76f36). Served when insulspan.com.au points at this site (James, 18 Nov 2026: hosting moved off Thomas Marsden).",
+  "_source": "Every old insulspan.com.au address Google showed traffic for, mapped to its closest page (copied from the Insulspan Redirect repo, eb76f36). Served when insulspan.com.au points at this site (James, 18 Nov 2026: hosting moved off Thomas Marsden). 3 Dec 2026: checked against the old site's sitemap.xml (29 URLs, all mapped) and its page links; added /files/quote-qbs-2020-3.php and the /files/images/ order form, and the tech and resources pages now land on the Insulspan page's span table and downloads sections.",
   "redirects": [
     {
       "source": "/files/tech-insulated-roofing-panels.php",
-      "destination": "https://www.quickbuiltsystems.com.au/products/insulspan"
+      "destination": "https://www.quickbuiltsystems.com.au/products/insulspan#span-tables"
     },
     {
       "source": "/files/sitemap-insulated-roofing-panels.php",
@@ -143,7 +143,15 @@
     },
     {
       "source": "/files/resources-insulated-roof-panels.php",
-      "destination": "https://www.quickbuiltsystems.com.au/resources"
+      "destination": "https://www.quickbuiltsystems.com.au/products/insulspan#downloads"
+    },
+    {
+      "source": "/files/quote-qbs-2020-3.php",
+      "destination": "https://www.quickbuiltsystems.com.au/contact"
+    },
+    {
+      "source": "/files/images/INSULSPAN_ORDER_FORM_DIGITAL-2020.pdf",
+      "destination": "https://www.quickbuiltsystems.com.au/contact"
     },
     {
       "source": "/",
