@@ -29,7 +29,7 @@ export const TRADE_FILES: Record<string, { title: string; source: string }> = {
   "ipca-bushfire-roof-panels.pdf": { title: "Bushfire guidance: insulated roof panels", source: "QuickBuilt/Home Improvement/Technical/IPCA BAL 29 Roof Letter.pdf" },
   "ipca-bushfire-wall-panels.pdf": { title: "Bushfire guidance: insulated wall panels", source: "QuickBuilt/Home Improvement/Technical/IPCA BAL 29 Wall Letter.pdf" },
   "qbs-10-year-limited-warranty.pdf": { title: "10-year limited warranty", source: "QuickBuilt/Administration/Warranty/QBS - 10 Year Limited Warranty.pdf" },
-  "qbs-storage-handling-installation.pdf": { title: "Storage, handling and installation requirements", source: "QuickBuilt/Administration/Warranty/QBS Insulated Panels Storage and Handling Guide.pdf" },
+  "qbs-storage-handling-installation.pdf": { title: "Storage, handling and installation requirements", source: "QuickBuilt/Product Technical/Install Guides/Insulated Panels and Kits - Storage, Handling and Installation - Nov 2026.pdf" },
 };
 
 function secret(): string {
