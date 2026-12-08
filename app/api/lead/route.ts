@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import resourcesData from "@/content/resources.json";
 import contactData from "@/content/contact.json";
+import { leadSource } from "@/lib/adSource";
 
 // The QBS Quote/Enquiry Service (Render). All website forms route here, replacing Make.com.
 const QUOTE_SERVICE_URL = process.env.QUOTE_SERVICE_URL; // .../quote
@@ -69,11 +70,13 @@ export async function POST(request: Request) {
   console.log("[/api/lead] received");
   try {
     const body = await request.json();
-    const { webhookUrl: requestedUrl, ...payload } = body as {
+    const { webhookUrl: requestedUrl, ...fields } = body as {
       webhookUrl?: string;
       formType?: string;
       resourceTitle?: string;
     };
+    // Which ad or email, if any, brought them: Capsule tags the contact with it (lib/adSource).
+    const payload: typeof fields & Record<string, unknown> = { ...fields, ...(leadSource(request.headers.get("cookie")) ?? {}) };
 
     // 1) Patio quote → quote pipeline (price → PDF → SharePoint → Capsule → email).
     if (payload.formType === "patio-quote" && QUOTE_SERVICE_URL) {
